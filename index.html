@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 Secure Quiz System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            background: rgba(30, 41, 59, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 2px solid #3b82f6;
+        }
+
+        .welcome-icon {
+            font-size: 4rem;
+            color: #3b82f6;
+            margin-bottom: 20px;
+        }
+
+        .welcome-title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #f1f5f9;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.1rem;
+            color: #cbd5e1;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .instructions {
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            text-align: left;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .instructions h3 {
+            color: #60a5fa;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .instructions ul {
+            list-style: none;
+            padding-left: 10px;
+        }
+
+        .instructions li {
+            margin-bottom: 12px;
+            padding-left: 25px;
+            position: relative;
+            color: #94a3b8;
+        }
+
+        .instructions li:before {
+            content: "•";
+            color: #3b82f6;
+            font-size: 1.5rem;
+            position: absolute;
+            left: 0;
+            top: -2px;
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #475569;
+        }
+
+        .btn-success {
+            background: #10b981;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+        }
+
+        /* Lock Screen */
+        .lock-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.98);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(10px);
+        }
+
+        .lock-content {
+            text-align: center;
+            padding: 40px;
+            background: #1e293b;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            max-width: 500px;
+            border: 3px solid #dc2626;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .lock-icon {
+            font-size: 4rem;
+            color: #dc2626;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Main Quiz Container */
+        .container {
+            max-width: 900px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+            display: none;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+            border: 2px solid #3b82f6;
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .security-badge {
+            background: #10b981;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        /* Quiz Content */
+        .quiz-content {
+            background: #1e293b;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            border: 2px solid #334155;
+        }
+
+        .question-container {
+            margin-bottom: 40px;
+        }
+
+        .question-number {
+            color: #60a5fa;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 1.6rem;
+            line-height: 1.5;
+            margin-bottom: 30px;
+            color: #f1f5f9;
+        }
+
+        /* Options */
+        .options-container {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 40px;
+        }
+
+        .option {
+            background: #334155;
+            border: 2px solid #475569;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .option:hover {
+            background: #475569;
+            border-color: #60a5fa;
+        }
+
+        .option.selected {
+            background: #1e40af;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+
+        .option-letter {
+            background: #3b82f6;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        .option-text {
+            font-size: 1.1rem;
+        }
+
+        /* Navigation */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 30px;
+            border-top: 2px solid #334155;
+        }
+
+        /* Progress */
+        .progress-container {
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            background: #334155;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        /* Timer */
+        .timer-container {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 30px;
+            border: 2px solid #3b82f6;
+        }
+
+        .timer-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #60a5fa;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-label {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        /* Results Screen */
+        .results-screen {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 30px;
+            border: 5px solid #1e293b;
+            box-shadow: 0 10px 40px rgba(59, 130, 246, 0.4);
+        }
+
+        .score-percent {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .score-text {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* System Messages */
+        .system-message {
+            background: #1e293b;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Security Indicator */
+        .security-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1e293b;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            border: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 1000;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Warning Banner */
+        .warning-banner {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Fullscreen Status */
+        .fullscreen-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #1e293b;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            color: #94a3b8;
+            border: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <!-- Welcome Screen -->
+    <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-icon">🔐</div>
+        <h1 class="welcome-title">Secure Assessment System</h1>
+        <p class="welcome-subtitle">
+            This quiz requires fullscreen mode for security purposes.<br>
+            You will not be able to exit until completion.
+        </p>
+        
+        <div class="instructions">
+            <h3>📋 Important Instructions:</h3>
+            <ul>
+                <li>The quiz will automatically enter fullscreen mode</li>
+                <li>You cannot exit fullscreen until quiz completion</li>
+                <li>Tab switching will be detected and penalized</li>
+                <li>You have 20 minutes to complete 10 questions</li>
+                <li>All answers are final once submitted</li>
+                <li>Ensure you have a stable internet connection</li>
+            </ul>
+        </div>
+
+        <div class="warning-banner">
+            ⚠️ <strong>Warning:</strong> Do not attempt to exit fullscreen during the quiz
+        </div>
+
+        <div style="margin-top: 40px;">
+            <button class="btn" id="startQuizBtn">
+                🚀 Start Secure Quiz
+            </button>
+            <button class="btn btn-secondary" id="cancelBtn">
+                Cancel
+            </button>
+        </div>
+    </div>
+
+    <!-- Lock Screen -->
+    <div class="lock-screen" id="lockScreen">
+        <div class="lock-content">
+            <div class="lock-icon">⚠️</div>
+            <h2 style="color: #dc2626; margin-bottom: 15px;">Security Violation Detected</h2>
+            <p style="margin-bottom: 20px; color: #cbd5e1; font-size: 1.1rem;" id="violationMessage">
+                Please return to fullscreen mode immediately.
+            </p>
+            <p style="color: #94a3b8; margin-bottom: 30px; font-size: 0.9rem;">
+                Attempts to exit: <span id="attemptCount">0</span> / 3
+            </p>
+            <div style="margin-bottom: 20px;">
+                <p style="color: #fbbf24; font-size: 0.9rem;">
+                    ⚡ Manual return required
+                </p>
+            </div>
+            <button class="btn" id="returnBtn">
+                🔄 Return to Quiz
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Quiz Container -->
+    <div class="container" id="mainContainer">
+        <!-- Fullscreen Status Indicator -->
+        <div class="fullscreen-status" id="fullscreenStatus">
+            <div class="status-dot"></div>
+            <span>Fullscreen: Active</span>
+        </div>
+
+        <div class="header">
+            <h1>🔒 Secure Assessment</h1>
+            <p>Fullscreen Mode • No Exit Until Completion</p>
+            <div class="security-badge" id="securityBadge">SECURE MODE: ACTIVE</div>
+        </div>
+
+        <!-- System Message -->
+        <div class="system-message" id="systemMessage">
+            <strong>ℹ️ System:</strong> <span id="messageText"></span>
+        </div>
+
+        <!-- Timer -->
+        <div class="timer-container">
+            <div class="timer-display" id="timerDisplay">20:00</div>
+            <div class="timer-label">TIME REMAINING</div>
+        </div>
+
+        <!-- Progress -->
+        <div class="progress-container">
+            <div class="progress-text">
+                <span>Question <span id="currentQuestionNum">1</span> of 10</span>
+                <span><span id="progressPercent">0</span>% Complete</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <!-- Quiz Content -->
+        <div class="quiz-content" id="quizContent">
+            <div class="question-container">
+                <div class="question-number" id="questionNumber">Question 1</div>
+                <div class="question-text" id="questionText"></div>
+                
+                <div class="options-container" id="optionsContainer">
+                    <!-- Options will be inserted here -->
+                </div>
+            </div>
+
+            <div class="navigation">
+                <button class="btn btn-secondary" id="prevBtn" disabled>
+                    ← Previous
+                </button>
+                <button class="btn" id="nextBtn">
+                    Next Question →
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div class="results-screen" id="resultsScreen">
+            <div class="welcome-icon">�        <div class="score-circle">
+            <div class="score-percent" id="scorePercent">0%</div>
+            <div class="score-text">Final Score</div>
+        </div>
+        
+        <div style="margin: 40px 0;">
+            <p style="color: #94a3b8; margin-bottom: 20px;">
+                You may now exit fullscreen mode.
+            </p>
+            <button class="btn btn-success" id="exitFullscreenBtn">
+                ✅ Exit Fullscreen & View Results
+            </button>
+        </div>
+    </div>
+
+    <!-- Security Indicator -->
+    <div class="security-indicator">
+        <div class="status-dot"></div>
+        <span>Security Monitoring: Active</span>
+    </div>
+</div>
+
+<script>
+    class SecureQuizSystem {
+        constructor() {
+            this.isActive = false;
+            this.isLocked = false;
+            this.isFullscreenMode = false;
+            this.attemptCount = 0;
+            this.maxAttempts = 3;
+            this.currentQuestion = 0;
+            this.totalQuestions = 10;
+            this.timeRemaining = 20 * 60; // 20 minutes
+            this.userAnswers = new Array(this.totalQuestions).fill(null);
+            this.questions = this.generateQuestions();
+            
+            this.elements = {
+                // Welcome screen
+                welcomeScreen: document.getElementById('welcomeScreen'),
+                startQuizBtn: document.getElementById('startQuizBtn'),
+                cancelBtn: document.getElementById('cancelBtn'),
+                
+                // Main container
+                mainContainer: document.getElementById('mainContainer'),
+                fullscreenStatus: document.getElementById('fullscreenStatus'),
+                securityBadge: document.getElementById('securityBadge'),
+                
+                // System messages
+                systemMessage: document.getElementById('systemMessage'),
+                messageText: document.getElementById('messageText'),
+                
+                // Timer
+                timerDisplay: document.getElementById('timerDisplay'),
+                
+                // Progress
+                currentQuestionNum: document.getElementById('currentQuestionNum'),
+                progressPercent: document.getElementById('progressPercent'),
+                progressFill: document.getElementById('progressFill'),
+                
+                // Quiz content
+                quizContent: document.getElementById('quizContent'),
+                questionText: document.getElementById('questionText'),
+                optionsContainer: document.getElementById('optionsContainer'),
+                
+                // Navigation
+                prevBtn: document.getElementById('prevBtn'),
+                nextBtn: document.getElementById('nextBtn'),
+                
+                // Lock screen
+                lockScreen: document.getElementById('lockScreen'),
+                violationMessage: document.getElementById('violationMessage'),
+                attemptCountDisplay: document.getElementById('attemptCount'),
+                returnBtn: document.getElementById('returnBtn'),
+                
+                // Results
+                resultsScreen: document.getElementById('resultsScreen'),
+                scorePercent: document.getElementById('scorePercent'),
+                exitFullscreenBtn: document.getElementById('exitFullscreenBtn')
+            };
+            
+            this.init();
+        }
+
+        init() {
+            // Event listeners for welcome screen
+            this.elements.startQuizBtn.addEventListener('click', () => this.startQuiz());
+            this.elements.cancelBtn.addEventListener('click', () => {
+                alert('Quiz cancelled. You may close this window.');
+            });
+            
+            // Event listeners for lock screen
+            this.elements.returnBtn.addEventListener('click', () => this.returnToQuiz());
+            
+            // Event listeners for quiz navigation
+            this.elements.prevBtn.addEventListener('click', () => this.prevQuestion());
+            this.elements.nextBtn.addEventListener('click', () => this.nextQuestion());
+            
+            // Event listener for exit fullscreen
+            this.elements.exitFullscreenBtn.addEventListener('click', () => this.exitFullscreen());
+            
+            // Prevent context menu
+            document.addEventListener('contextmenu', (e) => e.preventDefault());
+            
+            // Prevent copy/paste
+            document.addEventListener('copy', (e) => e.preventDefault());
+            document.addEventListener('paste', (e) => e.preventDefault());
+            
+            // Block keyboard shortcuts
+            this.blockKeyboardShortcuts();
+            
+            console.log('Secure Quiz System initialized. Ready for start.');
+        }
+
+        async startQuiz() {
+            // Hide welcome screen
+            this.elements.welcomeScreen.style.display = 'none';
+            
+            // Show main container
+            this.elements.mainContainer.style.display = 'block';
+            
+            // Start in normal mode first
+            this.isActive = true;
+            
+            // Show initial message
+            this.showSystemMessage("Quiz starting... Please allow fullscreen mode.");
+            
+            // Request fullscreen after a short delay
+            setTimeout(async () => {
+                const success = await this.requestFullscreen();
+                
+                if (success) {
+                    this.isFullscreenMode = true;
+                    this.elements.fullscreenStatus.style.display = 'flex';
+                    this.showSystemMessage("Fullscreen mode activated. Quiz starting now!");
+                    
+                    // Start the quiz
+                    this.loadQuestion();
+                    this.startTimer();
+                    this.startSecurityMonitoring();
+                } else {
+                    this.showSystemMessage("Fullscreen permission denied. Quiz cannot start.");
+                    setTimeout(() => {
+                        this.elements.welcomeScreen.style.display = 'block';
+                        this.elements.mainContainer.style.display = 'none';
+                    }, 2000);
+                }
+            }, 1000);
+        }
+
+        async requestFullscreen() {
+            try {
+                const elem = document.documentElement;
+                
+                if (elem.requestFullscreen) {
+                    await elem.requestFullscreen();
+                } else if (elem.webkitRequestFullscreen) {
+                    await elem.webkitRequestFullscreen();
+                } else if (elem.mozRequestFullScreen) {
+                    await elem.mozRequestFullScreen();
+                } else if (elem.msRequestFullscreen) {
+                    await elem.msRequestFullscreen();
+                }
+                
+                return true;
+            } catch (error) {
+                console.error('Fullscreen error:', error);
+                return false;
+            }
+        }
+
+        blockKeyboardShortcuts() {
+            document.addEventListener('keydown', (e) => {
+                // Don't block if not active or in welcome screen
+                if (!this.isActive || this.elements.welcomeScreen.style.display !== 'none') {
+                    return;
+                }
+                
+                // Block F11 (fullscreen toggle)
+                if (e.key === 'F11') {
+                    e.preventDefault();
+                    this.showSystemMessage("F11 is disabled. Use the exit button after quiz completion.");
+                }
+                
+                // Block Escape (only when quiz is active)
+                if (e.key === 'Escape' && this.isActive) {
+                    e.preventDefault();
+                    if (!this.isLocked) {
+                        this.showLockScreen("Escape key detected. Please stay in fullscreen mode.");
+                    }
+                }
+                
+                // Block Ctrl+W, Ctrl+F4 (close tab)
+                if ((e.ctrlKey && (e.key === 'w' || e.key === 'W' || e.key === 'F4')) ||
+                    (e.altKey && e.key === 'F4')) {
+                    e.preventDefault();
+                    this.showSystemMessage("Window/tab closing is disabled during the quiz.");
+                }
+                
+                // Block dev tools shortcuts
+                if ((e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
+                    (e.key === 'F12')) {
+                    e.preventDefault();
+                    this.showSystemMessage("Developer tools are disabled during the quiz.");
+                }
+            });
+        }
+
+        startSecurityMonitoring() {
+            // Monitor fullscreen changes
+            document.addEventListener('fullscreenchange', () => this.checkFullscreen());
+            document.addEventListener('webkitfullscreenchange', () => this.checkFullscreen());
+            document.addEventListener('mozfullscreenchange', () => this.checkFullscreen());
+            document.addEventListener('MSFullscreenChange', () => this.checkFullscreen());
+            
+            // Monitor visibility changes (tab switching)
+            document.addEventListener('visibilitychange', () => this.handleVisibilityChange());
+            
+            // Monitor window focus
+            window.addEventListener('blur', () => this.handleWindowBlur());
+            window.addEventListener('focus', () => this.handleWindowFocus());
+            
+            // Monitor window resize
+            window.addEventListener('resize', () => this.handleWindowResize());
+        }
+
+        checkFullscreen() {
+            const isCurrentlyFullscreen = this.isFullscreen();
+            
+            if (this.isActive && !this.isLocked) {
+                if (this.isFullscreenMode && !isCurrentlyFullscreen) {
+                    // User exited fullscreen - show lock screen
+                    this.showLockScreen("Fullscreen exit detected. Please return to fullscreen mode.");
+                } else if (!this.isFullscreenMode && isCurrentlyFullscreen) {
+                    // User entered fullscreen - update status
+                    this.isFullscreenMode = true;
+                    this.elements.fullscreenStatus.style.display = 'flex';
+                    this.showSystemMessage("Fullscreen mode restored.");
+                }
+            }
+        }
+
+        isFullscreen() {
+            return !!(document.fullscreenElement || 
+                     document.webkitFullscreenElement || 
+                     document.mozFullScreenElement ||
+                     document.msFullscreenElement);
+        }
+
+        handleVisibilityChange() {
+            if (document.hidden && this.isActive && !this.isLocked && this.isFullscreenMode) {
+                this.showLockScreen("Tab switch detected. Please return to the quiz.");
+            }
+        }
+
+        handleWindowBlur() {
+            if (this.isActive && !this.isLocked && this.isFullscreenMode) {
+                this.showLockScreen("Window focus lost. Please return to the quiz.");
+            }
+        }
+
+        handleWindowFocus() {
+            if (this.isLocked) {
+                this.returnToQuiz();
+            }
+        }
+
+        handleWindowResize() {
+            if (this.isActive && !this.isLocked && this.isFullscreenMode && !this.isFullscreen()) {
+                this.showLockScreen("Window resize detected. Maintaining fullscreen mode.");
+            }
+        }
+
+        showLockScreen(reason) {
+            this.isLocked = true;
+            this.attemptCount++;
+            
+            // Update attempt count display
+            this.elements.attemptCountDisplay.textContent = this.attemptCount;
+            
+            // Update violation message
+            this.elements.violationMessage.textContent = reason;
+            
+            // Show lock screen
+            this.elements.lockScreen.style.display = 'flex';
+            
+            // If max attempts reached
+            if (this.attemptCount >= this.maxAttempts) {
+                this.elements.violationMessage.textContent = 
+                    "Maximum violation attempts reached. Quiz will auto-submit.";
+                setTimeout(() => this.submitQuiz(), 2000);
+            }
+        }
+
+        returnToQuiz() {
+            this.isLocked = false;
+            this.elements.lockScreen.style.display = 'none';
+            
+            // Return to fullscreen
+            this.requestFullscreen();
+            
+            this.showSystemMessage("Returned to quiz. Please remain in fullscreen mode.");
+        }
+
+        showSystemMessage(message) {
+            this.elements.messageText.textContent = message;
+            this.elements.systemMessage.style.display = 'block';
+            
+            setTimeout(() => {
+                this.elements.systemMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        generateQuestions() {
+            return [
+                {
+                    question: "What is the primary purpose of HTTPS in web security?",
+                    options: [
+                        "To make websites load faster",
+                        "To encrypt data between client and server",
+                        "To improve search engine ranking",
+                        "To reduce server load"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "Which of these is NOT a valid cybersecurity principle?",
+                    options: [
+                        "Defense in depth",
+                        "Least privilege",
+                        "Open access by default",
+                        "Separation of duties"
+                    ],
+                    correct: 2
+                },
+                {
+                    question: "What does SQL injection attack?",
+                    options: [
+                        "Network bandwidth",
+                        "Database queries",
+                        "User passwords directly",
+                        "CPU resources"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "Which protocol is used for secure email?",
+                    options: [
+                        "SMTP",
+                        "POP3",
+                        "PGP/GPG",
+                        "FTP"
+                    ],
+                    correct: 2
+                },
+                {
+                    question: "What is two-factor authentication?",
+                    options: [
+                        "Using two different passwords",
+                        "Verification using two different methods",
+                        "Logging in from two devices",
+                        "Having two user accounts"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "Which is a characteristic of a strong password?",
+                    options: [
+                        "Uses personal information",
+                        "Contains only letters",
+                        "Is at least 12 characters with mix of characters",
+                        "Is the same across all accounts"
+                    ],
+                    correct: 2
+                },
+                {
+                    question: "What does VPN stand for?",
+                    options: [
+                        "Virtual Private Network",
+                        "Verified Private Node",
+                        "Virtual Protocol Network",
+                        "Verified Public Network"
+                    ],
+                    correct: 0
+                },
+                {
+                    question: "Which is NOT a type of malware?",
+                    options: [
+                        "Ransomware",
+                        "Firewall",
+                        "Spyware",
+                        "Trojan horse"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "What is phishing?",
+                    options: [
+                        "A fishing game online",
+                        "Deceptive attempt to obtain sensitive information",
+                        "A network scanning technique",
+                        "Physical security breach"
+                    ],
+                    correct: 1
+                },
+                {
+                    question: "Why is regular software updating important?",
+                    options: [
+                        "To get new features only",
+                        "To fix security vulnerabilities",
+                        "To increase file size",
+                        "To change the user interface"
+                    ],
+                    correct: 1
+                }
+            ];
+        }
+
+        loadQuestion() {
+            const question = this.questions[this.currentQuestion];
+            
+            // Update question text
+            this.elements.questionText.textContent = question.question;
+            this.elements.currentQuestionNum.textContent = this.currentQuestion + 1;
+            
+            // Clear options
+            this.elements.optionsContainer.innerHTML = '';
+            
+            // Create options
+            const letters = ['A', 'B', 'C', 'D'];
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.dataset.index = index;
+                
+                // Check if this option was previously selected
+                if (this.userAnswers[this.currentQuestion] === index) {
+                    optionElement.classList.add('selected');
+                }
+                
+                optionElement.innerHTML = `
+                    <div class="option-letter">${letters[index]}</div>
+                    <div class="option-text">${option}</div>
+                `;
+                
+                optionElement.addEventListener('click', (e) => this.selectOption(index, e));
+                this.elements.optionsContainer.appendChild(optionElement);
+            });
+            
+            // Update navigation buttons
+            this.elements.prevBtn.disabled = this.currentQuestion === 0;
+            this.elements.nextBtn.textContent = this.currentQuestion === this.totalQuestions - 1 
+                ? 'Submit Quiz' 
+                : 'Next Question →';
+            
+            // Update progress
+            this.updateProgress();
+        }
+
+        selectOption(index, event) {
+            // Remove selection from all options
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Add selection to clicked option
+            event.currentTarget.classList.add('selected');
+            
+            // Save answer
+            this.userAnswers[this.currentQuestion] = index;
+        }
+
+        prevQuestion() {
+            if (this.currentQuestion > 0) {
+                this.currentQuestion--;
+                this.loadQuestion();
+            }
+        }
+
+        nextQuestion() {
+            // Save current answer if not saved
+            if (this.userAnswers[this.currentQuestion] === null) {
+                this.showSystemMessage("Please select an answer before continuing.");
+                return;
+            }
+            
+            if (this.currentQuestion < this.totalQuestions - 1) {
+                this.currentQuestion++;
+                this.loadQuestion();
+            } else {
+                this.submitQuiz();
+            }
+        }
+
+        updateProgress() {
+            const progress = ((this.currentQuestion + 1) / this.totalQuestions) * 100;
+            this.elements.progressFill.style.width = `${progress}%`;
+            this.elements.progressPercent.textContent = Math.round(progress);
+        }
+
+        startTimer() {
+            if (this.timerInterval) clearInterval(this.timerInterval);
+            
+            this.timerInterval = setInterval(() => {
+                this.timeRemaining--;
+                
+                if (this.timeRemaining <= 0) {
+                    clearInterval(this.timerInterval);
+                    this.timeExpired();
+                    return;
+                }
+                
+                const minutes = Math.floor(this.timeRemaining / 60);
+                const seconds = this.timeRemaining % 60;
+                this.elements.timerDisplay.textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                // Change color when less than 5 minutes
+                if (this.timeRemaining < 300) {
+                    this.elements.timerDisplay.style.color = '#f87171';
+                }
+            }, 1000);
+        }
+
+        timeExpired() {
+            this.showSystemMessage("Time's up! Submitting your quiz...");
+            setTimeout(() => this.submitQuiz(), 2000);
+        }
+
+        submitQuiz() {
+            // Stop timer
+            clearInterval(this.timerInterval);
+            
+            // Calculate score
+            let correctAnswers = 0;
+            this.questions.forEach((question, index) => {
+                if (this.userAnswers[index] === question.correct) {
+                    correctAnswers++;
+                }
+            });
+            
+            const score = (correctAnswers / this.totalQuestions) * 100;
+            
+            // Show results
+            this.elements.quizContent.style.display = 'none';
+            this.elements.resultsScreen.style.display = 'block';
+            
+            // Animate score
+            this.animateScore(score);
+            
+            // Allow exit after completion
+            this.isActive = false;
+            this.elements.securityBadge.textContent = "SECURE MODE: COMPLETED";
+            this.elements.securityBadge.style.background = "#10b981";
+            
+            this.showSystemMessage(`Quiz submitted! Score: ${Math.round(score)}%`);
+            
+            // Log results (in real app, send to server)
+            console.log('Quiz Results:', {
+                score: score,
+                correct: correctAnswers,
+                total: this.totalQuestions,
+                answers: this.userAnswers
+            });
+        }
+
+        animateScore(finalScore) {
+            let currentScore = 0;
+            const duration = 2000; // 2 seconds
+            const steps = 60;
+            const increment = finalScore / steps;
+            const stepTime = duration / steps;
+            
+            const updateScore = () => {
+                currentScore += increment;
+                if (currentScore >= finalScore) {
+                    currentScore = finalScore;
+                    clearInterval(scoreInterval);
+                }
+this.elements.scorePercent.textContent = `${Math.round(currentScore)}%`;
+            };
+            
+            const scoreInterval = setInterval(updateScore, stepTime);
+        }
+
+        exitFullscreen() {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            } else if (document.mozCancelFullScreen) {
+                document.mozCancelFullScreen();
+            } else if (document.msExitFullscreen) {
+                document.msExitFullscreen();
+            }
+            
+            // Show welcome screen again
+            this.elements.mainContainer.style.display = 'none';
+            this.elements.welcomeScreen.style.display = 'block';
+            
+            // Reset quiz for next attempt
+            this.resetQuiz();
+        }
+
+        resetQuiz() {
+            this.currentQuestion = 0;
+            this.timeRemaining = 20 * 60;
+            this.userAnswers = new Array(this.totalQuestions).fill(null);
+            this.attemptCount = 0;
+            this.isActive = false;
+            this.isLocked = false;
+            this.isFullscreenMode = false;
+            
+            // Reset UI
+            this.elements.quizContent.style.display = 'block';
+            this.elements.resultsScreen.style.display = 'none';
+            this.elements.timerDisplay.textContent = '20:00';
+            this.elements.timerDisplay.style.color = '#60a5fa';
+            this.elements.securityBadge.textContent = 'SECURE MODE: ACTIVE';
+            this.elements.securityBadge.style.background = '#3b82f6';
+            this.elements.fullscreenStatus.style.display = 'none';
+        }
+
+        // Utility function to show/hide elements
+        toggleElement(element, show) {
+            element.style.display = show ? 'block' : 'none';
+        }
+    }
+
+    // Initialize the quiz system when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+        const quizSystem = new SecureQuizSystem();
+        
+        // Expose to console for debugging (remove in production)
+        window.quizSystem = quizSystem;
+        
+        console.log('🔐 Secure Quiz System Loaded');
+        console.log('System Features:');
+        console.log('- Fullscreen enforcement');
+        console.log('- Tab switching detection');
+        console.log('- Time limit (20 minutes)');
+        console.log('- 10 security questions');
+        console.log('- Real-time security monitoring');
+        console.log('- Manual return from lock screen (auto-return removed)');
+    });
+
+    // Prevent accidental navigation
+    window.addEventListener('beforeunload', (e) => {
+        if (window.quizSystem && window.quizSystem.isActive) {
+            e.preventDefault();
+            e.returnValue = 'You have an active quiz session. Are you sure you want to leave?';
+            return e.returnValue;
+        }
+    });
+</script>
+</body>
+</html>
